@@ -25,8 +25,7 @@ const tabs=(dict,current,act)=>`<div class="k-tabs">${Object.entries(dict).map((
 modal.innerHTML=`
 <div class="k-head">
  <div class="k-head-left">
-  <a class="k-back" href="index.html" aria-label="Вернуться на сайт «Авеню»">${icon('back')}<span>На сайт</span></a>
-  <a class="k-brand" href="index.html"><b>АВЕНЮ</b><span>планировщик кухни</span></a>
+  <div class="k-brand"><b>АВЕНЮ</b><span>планировщик кухни</span></div>
  </div>
  <div class="k-views">${tabs({plan:'План',scene:'3D',split:'План + 3D'},'plan','view')}</div>
  <div class="k-head-tools">${ib('undo','Отменить')}${ib('redo','Повторить')}${ib('save','Сохранить или открыть проект')}<span id="saved"></span></div>
@@ -68,6 +67,21 @@ try{
   if(saved&&saved.items){p=saved;if(!p.revision&&!p.custom&&p.layout)K.arrange(p)}
   else K.arrange(p)
 }catch{K.arrange(p)}
+let openedProject=false
+try{
+  const projectId=new URLSearchParams(location.search).get('project')
+  if(projectId){
+    const pending=JSON.parse(localStorage.getItem('avenu-pending-project')||'null')
+    if(pending&&pending.id===projectId&&pending.config&&Array.isArray(pending.config.items)){
+      const q=pending.config,clean=K.initial()
+      for(const k of Object.keys(clean))if(typeof q[k]===typeof clean[k]&&k!=='items')clean[k]=q[k]
+      clean.floor='#ceb492';clean.selected=null;clean.custom=!!q.custom
+      clean.items=q.items.map(i=>({...K.unit(clean,i.type,i.x,i.y,i.rot,i.w),d:i.d,h:i.h,soft:!!i.soft,lift:i.type==='upper'&&!!i.lift,hinge:i.hinge==='right'?'right':'left',round:!!i.round,cornerSink:i.type==='corner'&&!!i.cornerSink}))
+      p=clean;localStorage.setItem(key,JSON.stringify(p));openedProject=true
+    }
+    localStorage.removeItem('avenu-pending-project')
+  }
+}catch{}
 const picked=()=>p.items.find(i=>i.id===p.selected)
 function message(t){
   const toast=$('.k-toast')
@@ -104,7 +118,7 @@ const glyph={
  dishwasher:'<path d="M17 85h66M28 34q12-9 22 0t22 0M28 48q12-9 22 0t22 0M28 62q12-9 22 0t22 0"/>',
  drawers:'<path d="M30 88h40M30 80h40M30 72h40"/>',base:'<path d="M31 91h38"/>',
  tall:'<rect x="17" y="26" width="66" height="48"/><path d="M65 26v48"/>',
- upperCorner:'<path d="M45 95L95 45"/>',upper:'<path d="M0 0l50 100L100 0"/>',corner:'<path d="M0 0l100 100"/>',
+ upperCorner:'<path d="M0 0V100H100M0 46H54V100"/>',upper:'<path d="M0 0l50 100L100 0"/>',corner:'<path d="M0 0V100H100M0 46H54V100"/>',
  chair:'<path d="M5 14h90M8 25v60h84V25"/>',lamp:'<circle cx="50" cy="50" r="37"/><path d="M22 22l56 56M78 22L22 78"/>',
  stool:'<circle cx="50" cy="50" r="35"/>',island:'<rect x="5" y="8" width="90" height="84"/>',
  bar:'<path d="M12 0v100M88 0v100"/>',table:'<rect x="5" y="7" width="90" height="86" rx="6"/>',
@@ -118,8 +132,8 @@ function drawing(i){
   return `<g data-id="${i.id}" transform="translate(${i.x} ${i.y}) rotate(${i.rot}) translate(${-w/2} ${-d/2})" opacity="${dim?.42:1}">
     <title>${K.catalog[i.type][0]} · ${w} см</title>
     ${i.type==='door'?`<path d="M0 5v${w}a${w} ${w} 0 0 0 ${w} ${-w}" fill="none" stroke="#8c7e70"/>`:''}
-    ${i.type==='upperCorner'?'<path d="M0 0H68V35L35 68H0Z"':`<rect width="${w}" height="${d}" rx="${i.type==='lamp'||i.type==='stool'?w/2:0}"`} fill="${fill}" stroke="${selected?'#d94e2d':'#6d6154'}" stroke-width="${selected?3:1.1}" vector-effect="non-scaling-stroke"/>
-    <g transform="scale(${w/100} ${d/100})" fill="none" stroke="#51463c" stroke-width="2">${i.type==='sink'&&i.round?'<circle cx="50" cy="52" r="34"/><path d="M50 10v24"/>':glyph[i.type]}</g></g>`
+    <rect width="${w}" height="${d}" rx="${i.type==='lamp'||i.type==='stool'?w/2:0}" fill="${fill}" stroke="${selected?'#d94e2d':'#6d6154'}" stroke-width="${selected?3:1.1}" vector-effect="non-scaling-stroke"/>
+    <g transform="scale(${w/100} ${d/100})" fill="none" stroke="#51463c" stroke-width="2">${i.type==='sink'&&i.round?'<circle cx="50" cy="52" r="34"/><path d="M50 10v24"/>':glyph[i.type]}${i.type==='corner'&&i.cornerSink?`<rect x="${i.x>p.w/2?18:42}" y="46" width="40" height="32" rx="7"/><circle cx="${i.x>p.w/2?36:64}" cy="62" r="4"/><path d="M${i.x>p.w/2?56:44} 42v19"/>`:''}</g></g>`
 }
 function draw(){
   const {w,d}=p
@@ -199,7 +213,7 @@ const toggle=(key,t,val=p[key])=>btn('toggle:'+key,`${t}<span></span>`,'k-switch
 const layoutPaths={straight:'M3 4H43V11H3Z',corner:'M3 4H43V32H36V11H3Z',u:'M3 4H43V32H36V11H10V32H3Z',island:'M3 4H43V11H3Z M12 20H34V29H12Z'}
 const surfaces={upper:'Верх',lower:'Низ',top:'Столешница',apron:'Фартук'}
 const hardwareNames={basic:'Стандарт',blum:'Blum',hettich:'Hettich'}
-const summary=q=>[q.material.toUpperCase()==='MDF'?'МДФ':'ЛДСП',hardwareNames[q.hardware],...Object.entries(surfaces).map(([v,n])=>n+' — '+K.shades[q[v]]),q.glass?'Стекло':'Глухие фасады',q.handles?'Ручки':'Без ручек',q.items.filter(i=>i.soft&&K.doors(i)).length+' с доводчиками',q.items.filter(i=>i.type==='upper'&&i.lift).length+' с подъёмниками'].join(' · ')
+const summary=q=>[q.material.toUpperCase()==='MDF'?'МДФ':'ЛДСП',hardwareNames[q.hardware],...Object.entries(surfaces).map(([v,n])=>n+' — '+K.shades[q[v]]),q.glass?'Стекло':'Глухие фасады',q.handles?'Ручки':'Без ручек',q.items.filter(i=>i.soft&&K.doors(i)).length+' с доводчиками',q.items.filter(i=>i.type==='upper'&&i.lift).length+' с подъёмниками',...(q.items.some(i=>i.cornerSink)?['мойка в углу 90°']:[])].join(' · ')
 function room(){
   return `<h2>Комната</h2>
   <div class="k-grid">${field('w','Длина, см',p.w,200,1200)}${field('d','Ширина, см',p.d,200,1200)}
@@ -211,7 +225,7 @@ function room(){
 }
 const groups=[['Кухня','base','drawers','upper','upperCorner','corner','tall','fridge','sink','dishwasher','hob'],['Обеденная зона','island','bar','table','chair','stool','lamp'],['Проёмы','window','door']]
 function library(){
-  return groups.map(([title,...types])=>`<h3>${title}</h3><div class="k-library">${types.map(t=>btn('add:'+t,`<svg viewBox="-4 -4 108 108"><rect width="100" height="100" rx="4" fill="#efe6d9"/>${glyph[t]}</svg><span>${K.catalog[t][0]}</span>＋`)).join('')}</div>`).join('')
+  return groups.map(([title,...types])=>`<h3>${title}</h3><div class="k-library">${types.map(t=>btn('add:'+t,`<svg viewBox="-4 -4 108 108"><rect width="100" height="100" rx="4" fill="#efe6d9"/>${glyph[t]}</svg><span>${K.catalog[t][0]}</span>＋`)).join('')}</div>`).join('')+`<h3>Угловая мойка</h3>${btn('cornerSinkAdd','Поставить мойку в угловой модуль 90°','k-border')}<p>Мойка встанет в угловой модуль со смещением к рабочему краю — под ней останется место для хранения.</p>`
 }
 function finish(){
   const colors=['upper','lower'].includes(surface)?Object.keys(K.shades).filter(c=>!['#e3d6c3','#dcdcd7','#424345'].includes(c)):['#e3d6c3','#dcdcd7','#424345','#d2b58c','#805538','#b38a62']
@@ -227,14 +241,15 @@ function itemEditor(i){
   const t=i.type
   return `<h2 class="k-item-title">${K.catalog[t][0]}</h2>
     ${['base','drawers','sink','hob','dishwasher'].includes(t)?'<label class="k-field">Заменить модуль<select id="k-replace">'+['base','drawers','sink','hob','dishwasher'].map(v=>'<option value="'+v+'" '+(v===t?'selected':'')+'>'+K.catalog[v][0]+'</option>').join('')+'</select></label>':''}
-    <div class="k-row">${(t==='upperCorner'?'':ib('rotate','Повернуть'))+ib('copy','Дублировать')+ib('remove','Удалить')}</div>
+    <div class="k-row">${(['corner','upperCorner'].includes(t)?'':ib('rotate','Повернуть'))+ib('copy','Дублировать')+ib('remove','Удалить')}</div>
     ${t==='upperCorner'?'<p>68 × 68 см · Перетащите в свободный угол.</p>':`<div class="k-grid">${field('iw','Ширина, см',i.w,20,260)}
       ${K.opening(i)?'':field('id','Глубина, см',i.d,20,160)}
       ${field('ix','Центр X, см',i.x,0,p.w,.5)+field('iy','Центр Y, см',i.y,0,p.d,.5)}
     </div>`}
     ${K.doors(i)?toggle('one','Доводчик',i.soft):''}
-    ${K.wall(i)||t==='fridge'?`<h3>Открывание</h3>${tabs({left:'Петли слева',right:'Петли справа',...(t==='upper'?{lift:'Вверх'}:{})},i.lift?'lift':i.hinge||'left','hinge')}${i.lift?'<p>Складной подъёмник</p>':''}`:''}
-    ${t==='sink'?tabs({rect:'Прямоугольная',round:'Круглая'},i.round?'round':'rect','bowl'):''}
+    ${t==='corner'?`${toggle('cornerSink','Мойка в углу 90°',i.cornerSink??false)}<p>Мойка ставится со смещением к внешнему углу. Внутри остаётся место для мусорного ведра и хранения.</p>`:''}
+    ${t==='upper'||t==='fridge'||t==='tall'?`<h3>Открывание</h3>${tabs({left:'Петли слева',right:'Петли справа',...(t==='upper'?{lift:'Вверх'}:{})},i.lift?'lift':i.hinge||'left','hinge')}${i.lift?'<p>Складной подъёмник</p>':''}`:''}
+    ${t==='sink'?tabs({rect:'Прямоугольная',round:'Круглая'},i.round?'round':'rect','bowl')+(p.items.some(o=>o.type==='corner'&&!o.cornerSink)?btn('sinkToCorner','Перенести мойку в угол 90°','k-border'):''):''}
     <p>${K.opening(i)?'Перетащите проём на любую стену.':'Перетаскивайте на плане. В 3D нажмите на дверцу, чтобы открыть её.'}</p>
     ${btn('tab:add','＋ Ещё модули','k-border')+btn('tab:finish','Выбрать отделку','k-link')}`
 }
@@ -356,7 +371,7 @@ function save(){
       const clean=K.initial()
       for(const k of Object.keys(clean))if(typeof q[k]===typeof clean[k]&&k!=='items')clean[k]=q[k]
       clean.floor='#ceb492';clean.selected=null;clean.custom=!!q.custom
-      clean.items=q.items.map(i=>({...K.unit(clean,i.type,i.x,i.y,i.rot,i.w),d:i.d,h:i.h,soft:!!i.soft,lift:i.type==='upper'&&!!i.lift,hinge:i.hinge==='right'?'right':'left',round:!!i.round}))
+      clean.items=q.items.map(i=>({...K.unit(clean,i.type,i.x,i.y,i.rot,i.w),d:i.d,h:i.h,soft:!!i.soft,lift:i.type==='upper'&&!!i.lift,hinge:i.hinge==='right'?'right':'left',round:!!i.round,cornerSink:i.type==='corner'&&!!i.cornerSink}))
       pop.close();mutate(()=>{p=clean;tab='room';resetZoom()});scene?.reset()
     }catch{message('Не удалось открыть файл проекта');pop.close()}
   }
@@ -448,11 +463,27 @@ function action(a,v){
         p.custom=true;layer=K.wall(obj)?'upper':'base';tab='item'
       },false);break
     case 'hinge':mutate(()=>{i.hinge=v==='right'?'right':'left';i.lift=v==='lift';p.custom=true});break
+    case 'cornerSinkAdd':{
+      const corner=p.items.find(o=>o.type==='corner'&&!o.cornerSink)
+      if(!corner){message('Свободного углового модуля 90° нет. Добавьте его или выберите угловую планировку');break}
+      p.selected=corner.id;tab='item'
+      mutate(()=>{corner.cornerSink=true;p.custom=true})
+      message('Мойка установлена в угловой модуль 90°');break
+    }
+    case 'sinkToCorner':{
+      if(!i||i.type!=='sink')break
+      const corner=p.items.find(o=>o.type==='corner'&&!o.cornerSink)
+      if(!corner){message('Свободного углового модуля 90° нет');break}
+      const sink=i;p.selected=corner.id;tab='item'
+      mutate(()=>{p.items=p.items.filter(o=>o!==sink);corner.cornerSink=true;p.custom=true})
+      message('Мойка перенесена в угловой модуль 90°');break
+    }
     case 'bowl':mutate(()=>{i.round=v==='round';p.custom=true});break
     case 'rotate':if(i)mutate(()=>{p.custom=true;return edit(i,{rot:(i.rot+90)%360})});break
     case 'remove':if(i)mutate(()=>{p.items=p.items.filter(o=>o!==i);p.custom=true;p.selected=null;tab='add'},false);break
     case 'toggle':mutate(()=>{
-      if(v==='lift'){i.lift=!i.lift;p.custom=true}
+      if(v==='cornerSink'){i.cornerSink=!i.cornerSink;p.custom=true}
+      else if(v==='lift'){i.lift=!i.lift;p.custom=true}
       else if(v==='one'){p.custom=true;i.soft=!i.soft;p.soft=p.items.filter(K.doors).every(o=>o.soft)}
       else{p[v]=!p[v];if(v==='soft')p.items.forEach(o=>o.soft=p.soft)}
     });break
@@ -471,9 +502,9 @@ function action(a,v){
       hud()
       break
     case 'full':
-      if(modal.classList.contains('focus'))orbit()
-      else modal.classList.add('focus','slim')
-      ui(true);break
+      if(modal.classList.contains('focus')){orbit();ui(true);syncScene()}
+      else focusPlanner()
+      break
     case 'walk':case 'gyro':
       if(walk===a)orbit()
       else{
@@ -485,7 +516,7 @@ function action(a,v){
     case 'sit':scene.sit();break
     case 'reset':scene.reset();break
     case 'fit':fit();break
-    case 'apply':pop.close();mutate(()=>{p=preview;tab='finish'},false);if(mode==='plan')view('scene');break
+    case 'apply':pop.close();mutate(()=>{p=preview;tab='finish'},false);if(mode==='plan')view('scene');message('Вариант применён · '+range(K.estimate(p)));break
     case 'close':if(pop.open)pop.close();else $('#k-tip').hidden=true;break
     case 'save':save();break
     case 'download':{
@@ -495,13 +526,22 @@ function action(a,v){
     }
     case 'lead':
       pop.close()
-      window.openLead(exportProject(),K.estimate(p),mode!=='plan'?scene?.snapshot():null,{type:'kitchen',workId:null,title:'Кухня из 3D-планировщика'});break
+      window.openLead(exportProject(),K.estimate(p),scene?.projectShots?.()||[],{type:'kitchen',workId:null,title:'Кухня из 3D-планировщика'});break
   }
 }
 modal.onclick=e=>{
   const button=e.target.closest('[data-a]')
   if(button)action(...button.dataset.a.split(':'))
 }
+modal.addEventListener('wheel',e=>{
+  if(e.target.closest('#k-pop'))return
+  const contentBox=e.target.closest('.k-content')
+  if(contentBox){
+    const unit=e.deltaMode===1?18:e.deltaMode===2?contentBox.clientHeight:1
+    contentBox.scrollTop+=e.deltaY*unit
+  }
+  e.preventDefault()
+},{passive:false})
 modal.onkeydown=e=>{
   if(pop.open||e.target.matches('input,select,textarea'))return
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();action('remove')}
@@ -520,16 +560,27 @@ function activate(){
   if(active)return
   active=true;syncScene()
 }
+function focusPlanner(){
+  activate()
+  if(mode==='plan')view('scene')
+  else orbit()
+  modal.classList.add('focus')
+  ui(true)
+  syncScene()
+}
 new IntersectionObserver(([entry])=>{
   if(entry.isIntersecting)activate()
 },{rootMargin:'350px 0px'}).observe(planner)
 new IntersectionObserver(([entry])=>{
   document.body.classList.toggle('in-studio',entry.isIntersecting)
 }).observe(planner)
-window.openStudio=()=>{
+window.openStudio=opts=>{
   activate()
-  planner.scrollIntoView({block:'center'})
+  if(!modal.classList.contains('focus'))planner.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+  if(opts&&opts.fullscreen)focusPlanner()
 }
+window.AVENU_PLANNER={open:window.openStudio,focus:focusPlanner,leave:()=>{orbit();ui(true);syncScene()}}
 view(compact.matches?'scene':'split')
 if(!$('#saved').textContent)persist()
+if(openedProject)focusPlanner()
 })()

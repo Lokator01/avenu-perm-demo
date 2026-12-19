@@ -17,8 +17,14 @@
   <script>document.documentElement.classList.add("js");</script>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/planner-base.css">
+  <link rel="stylesheet" href="css/planner.css">
   <script src="js/leads-store.js" defer></script>
   <script src="js/lead.js" defer></script>
+  <script src="assets/vendor/three.min.js" defer></script>
+  <script src="assets/vendor/kitchen-model.js" defer></script>
+  <script src="assets/vendor/kitchen-scene.js" defer></script>
+  <script src="assets/vendor/planner.js" defer></script>
   <script type="module" src="js/site.js"></script>
 </head>
 <body id="top">
@@ -33,7 +39,7 @@
         </a>
         <nav class="site-nav" aria-label="Основная навигация">
           <a href="#works">Работы</a>
-          <a href="configurator.html">3D-планировщик</a>
+          <a href="#planner" data-open-planner>3D-планировщик</a>
           <a href="#reviews">Отзывы</a>
           <a href="#contacts">Контакты</a>
         </nav>
@@ -51,7 +57,7 @@
       <div class="mobile-nav__inner">
         <p class="mobile-nav__kicker">Авеню · Пермь</p>
         <a href="#works">Работы</a>
-        <a href="configurator.html">3D-планировщик</a>
+        <a href="#planner" data-open-planner>3D-планировщик</a>
         <a href="#reviews">Отзывы</a>
         <a href="#contacts">Контакты</a>
         <div class="mobile-nav__foot">
@@ -64,21 +70,22 @@
 
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow">Мебельная студия «Авеню» · Пермь</p>
+        <p class="eyebrow hero-eyebrow">3D-планировщик кухни · мебельная студия «Авеню» · Пермь</p>
         <h1 class="hero-title" aria-label="Кухни и корпусная мебель на заказ в Перми">
           <span class="hero-line"><span>Кухни и</span> <span>корпусная</span></span>
           <span class="hero-line"><span>мебель <em>на заказ</em></span></span>
           <span class="hero-line">в Перми</span>
         </h1>
-        <p class="hero-lead">Проектируем под вашу комнату, привычки и бюджет. Светлана помогает с планировкой и материалами, Дмитрий — с замерами, техникой и сборкой.</p>
+        <p class="hero-lead">Соберите 3D-планировку своей кухни и посмотрите, как она встанет именно в вашей комнате. А мы воплотим её в жизнь — от замера и материалов до сборки.</p>
+        <p class="hero-sub">Светлана — планировка и материалы. Дмитрий — замеры, техника и сборка.</p>
         <div class="hero-actions">
-          <button class="btn btn-accent btn-lg" type="button" data-lead>Отправить размеры и фото <span class="btn-arrow" aria-hidden="true">→</span></button>
+          <a class="btn btn-accent btn-lg" href="#planner" data-open-planner>Собрать кухню в 3D <span class="btn-arrow" aria-hidden="true">→</span></a>
           <div class="hero-links">
             <a href="#works">Посмотреть работы</a>
-            <a href="configurator.html">Рассчитать проект <span aria-hidden="true">↗</span></a>
+            <button type="button" data-lead>Обсудить проект</button>
           </div>
         </div>
-        <p class="hero-footnote">85 фотографий от владельца в альбоме 2ГИС · без шаблонных гарнитуров</p>
+        <p class="hero-footnote">Меняйте план, фасады и материалы — ориентир стоимости обновится сразу.</p>
       </div>
 
       <figure class="hero-media">
@@ -176,32 +183,40 @@
       </div>
     </section>
 
-    <section class="planner-promo" id="plannerPromo">
-      <div class="wrap planner-promo__grid">
-        <div class="planner-promo__copy" data-reveal>
-          <p class="kicker kicker--light">3D-планировщик кухни</p>
-          <h2 class="section-title section-title--light">Соберите кухню.<br><em>Посмотрите, как она встанет.</em></h2>
-          <p class="planner-promo__lead">Поверните модель, поменяйте планировку, фасады и материалы. Ориентир стоимости пересчитается сразу — а готовую конфигурацию можно приложить к заявке.</p>
-          <ul class="planner-points">
-            <li><b>Планировка и размеры</b><span>Прямая, угловая, П-образная или с островом. Модули можно двигать.</span></li>
-            <li><b>Цвета и материалы</b><span>Фасады, столешница, фартук, техника и фурнитура меняют вид модели.</span></li>
-            <li><b>Ориентир по стоимости</b><span>Диапазон цены обновляется вместе с конфигурацией. Это не оферта.</span></li>
-            <li><b>Заявка с проектом</b><span>Дмитрий увидит расстановку, комплектацию и ваш бюджет в одном сообщении.</span></li>
-          </ul>
-          <div class="planner-promo__actions">
-            <a class="btn btn-accent" href="configurator.html">Открыть 3D-планировщик <span class="btn-arrow" aria-hidden="true">→</span></a>
-            <button class="btn btn-outline-light" type="button" data-lead data-lead-type="kitchen">Запросить предварительный расчёт</button>
+    <section class="planner-embed" id="plannerSection" aria-labelledby="plannerHeading">
+      <div class="wrap">
+        <div class="planner-embed__head">
+          <div data-reveal>
+            <p class="kicker kicker--light">3D-планировщик кухни</p>
+            <h2 class="section-title section-title--light" id="plannerHeading">Соберите кухню.<br><em>Посмотрите, как она встанет.</em></h2>
           </div>
-          <p class="planner-promo__note">Демо-расчёт: точную стоимость Дмитрий подтвердит после замера.</p>
+          <div class="planner-embed__side" data-reveal>
+            <p>Не нужно ничего скачивать и переходить на другой сайт. Покрутите 3D-модель, поменяйте планировку, фасады и материалы — прямо здесь. Когда всё понравится, приложите проект к заявке.</p>
+            <a class="btn btn-outline-light planner-full-btn" href="#planner" data-planner-fullscreen>Развернуть на весь экран <span class="btn-arrow" aria-hidden="true">↗</span></a>
+          </div>
         </div>
 
-        <div class="planner-promo__visual" data-reveal>
-          <a class="planner-window" href="configurator.html" aria-label="Открыть 3D-планировщик кухни «Авеню»">
-            <span class="planner-window__bar"><span class="planner-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>Планировщик · кухня 400 × 300 см</span>
-            <img src="assets/img/planner-preview.webp" width="1440" height="900" loading="lazy" decoding="async" alt="3D-планировщик кухни: план комнаты, объёмная модель и настройка параметров">
-          </a>
-          <p class="planner-window__caption">Работает в браузере · не нужно ничего устанавливать</p>
+        <div class="planner-embed__stage">
+          <div id="planner">
+            <div id="studio"></div>
+          </div>
         </div>
+
+        <div class="planner-embed__foot">
+          <ul class="planner-points" aria-label="Что можно сделать в планировщике">
+            <li><b>Планировка и размеры</b><span>Прямая, угловая, П-образная или с островом. Модули можно двигать.</span></li>
+            <li><b>Цвета и материалы</b><span>Фасады, столешница, фартук, ручки, стекло и фурнитура меняют вид кухни.</span></li>
+            <li><b>Техника и детали</b><span>Вытяжка, духовка, посудомойка, мойка и свет — всё видно в 3D.</span></li>
+            <li><b>Ориентир по стоимости</b><span>Диапазон цены пересчитывается вместе с конфигурацией. Это не оферта.</span></li>
+          </ul>
+          <div class="planner-embed__cta">
+            <p>Хотите точнее?</p>
+            <span>Пришлите размеры и фото помещения — Дмитрий проверит посадку и подготовит расчёт.</span>
+            <button class="btn btn-accent" type="button" data-lead data-lead-type="kitchen">Отправить размеры и фото <span class="btn-arrow" aria-hidden="true">→</span></button>
+            <small>Точную стоимость Дмитрий подтвердит после замера.</small>
+          </div>
+        </div>
+        <p class="planner-embed__note">Демо-расчёт. Планировщик работает прямо в браузере; проект сохраняется на устройстве и прикладывается к заявке.</p>
       </div>
     </section>
 
@@ -313,9 +328,22 @@
     </div>
   </footer>
 
+  <aside class="planner-hint" id="plannerHint" aria-label="Подсказка о 3D-планировщике кухни">
+    <a class="planner-hint__tab" href="#planner" data-open-planner aria-label="Открыть 3D-планировщик кухни">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.2 28 9.7v12.6L16 28.8 4 22.3V9.7L16 3.2Z"/><path d="M4.3 9.9 16 16.4l11.7-6.5M16 16.4v12.1"/></svg>
+      <span>3D-планировщик</span>
+    </a>
+    <div class="planner-hint__card" id="plannerHintCard">
+      <button class="planner-hint__close" type="button" aria-label="Закрыть подсказку о 3D-планировщике" data-planner-hint-close>×</button>
+      <p class="planner-hint__eyebrow">Есть на сайте</p>
+      <p class="planner-hint__title">3D-планировщик кухни</p>
+      <a class="planner-hint__cta" href="#planner" data-open-planner>Открыть <span aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+
   <div class="mobile-sticky" aria-label="Быстрые действия">
-    <a href="configurator.html" class="sticky-btn">3D-кухня <span aria-hidden="true">↗</span></a>
-    <button class="sticky-btn sticky-btn--accent" type="button" data-lead>Отправить размеры и фото</button>
+    <a href="#planner" class="sticky-btn sticky-btn--accent" data-open-planner>Собрать кухню в 3D <span aria-hidden="true">→</span></a>
+    <button class="sticky-btn" type="button" data-lead>Обсудить</button>
   </div>
 </body>
 </html>

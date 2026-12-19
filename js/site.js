@@ -78,6 +78,92 @@ function initChrome() {
   }
 }
 
+/* ---------- 3D planner entry points & floating hint ---------- */
+function hidePlannerHintCard() {
+  $("#plannerHint")?.classList.remove("is-open");
+}
+
+function openPlanner(options = {}) {
+  hidePlannerHintCard();
+  if (window.AVENU_PLANNER?.open) {
+    window.AVENU_PLANNER.open(options);
+    return;
+  }
+  $("#planner")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function initPlannerLinks() {
+  document.addEventListener("click", (event) => {
+    const full = event.target.closest("[data-planner-fullscreen]");
+    if (full) {
+      event.preventDefault();
+      document.body.classList.remove("menu-open");
+      $(".menu-toggle")?.setAttribute("aria-expanded", "false");
+      openPlanner({ fullscreen: true });
+      return;
+    }
+    const link = event.target.closest("[data-open-planner]");
+    if (!link) return;
+    event.preventDefault();
+    document.body.classList.remove("menu-open");
+    $(".menu-toggle")?.setAttribute("aria-expanded", "false");
+    openPlanner();
+  });
+}
+
+function initPlannerHint() {
+  const hint = $("#plannerHint");
+  if (!hint) return;
+  const hero = $("#hero");
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem("avenu_planner_hint_dismissed") === "1"; } catch (_) {}
+  let autoShown = false;
+  let autoTimer = 0;
+  const close = () => {
+    dismissed = true;
+    window.clearTimeout(autoTimer);
+    hint.classList.remove("is-armed", "is-open");
+    try { sessionStorage.setItem("avenu_planner_hint_dismissed", "1"); } catch (_) {}
+  };
+  hint.querySelector("[data-planner-hint-close]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  });
+  hint.querySelector("#plannerHintCard")?.addEventListener("click", (event) => {
+    if (event.target.closest("a, button")) return;
+    event.preventDefault();
+    openPlanner();
+  });
+  const update = () => {
+    if (dismissed) return;
+    const threshold = (hero?.offsetHeight || 700) * 0.92;
+    const armed = window.scrollY > threshold;
+    hint.classList.toggle("is-armed", armed);
+    if (!armed) {
+      hint.classList.remove("is-open");
+      return;
+    }
+    if (!autoShown) {
+      autoShown = true;
+      hint.classList.add("is-open");
+      window.clearTimeout(autoTimer);
+      autoTimer = window.setTimeout(hidePlannerHintCard, 4500);
+    }
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const plannerSection = $("#plannerSection");
+  if (plannerSection && "IntersectionObserver" in window) {
+    const guard = new IntersectionObserver(([entry]) => {
+      hint.classList.toggle("is-suppressed", entry.isIntersecting);
+      if (entry.isIntersecting) hidePlannerHintCard();
+    }, { rootMargin: "-10% 0px -10% 0px", threshold: 0.01 });
+    guard.observe(plannerSection);
+  }
+  update();
+}
+
 /* ---------- Works gallery ---------- */
 const gallery = $("#worksGrid");
 const worksFilterBar = $("#worksFilters");
@@ -198,7 +284,7 @@ function ensureWorkDialog() {
         <a class="work-source" id="workSource" href="#" target="_blank" rel="noopener">Источник фотографии <span>↗</span></a>
         <div class="work-pane__actions">
           <button class="btn btn-accent" id="workDiscuss" type="button">Обсудить такой проект</button>
-          <a class="btn btn-outline-dark" href="configurator.html">Собрать похожую кухню в 3D</a>
+          <button class="btn btn-outline-dark" id="workPlanner" type="button">Собрать похожую кухню в 3D</button>
         </div>
         <p class="work-disclaimer">Фотографии — из карточки «Авеню» и отзывов покупателей на 2ГИС. Детали и состав работ уточняются на консультации.</p>
       </div>
@@ -233,6 +319,10 @@ function ensureWorkDialog() {
         photo: work.photos[0].src,
         comment: `Хочу обсудить похожий проект: «${work.title}».`
       });
+    }
+    if (event.target.closest("#workPlanner") && activeWork) {
+      workDialog.close();
+      window.setTimeout(() => openPlanner(), 70);
     }
   });
   workDialog.addEventListener("keydown", (event) => {
@@ -360,3 +450,5 @@ function initReviews() {
 initChrome();
 initWorks();
 initReviews();
+initPlannerLinks();
+initPlannerHint();

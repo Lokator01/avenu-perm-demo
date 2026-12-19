@@ -12,7 +12,7 @@ window.createKitchenScene = function (host, callbacks = {}) {
     note.style.cssText = 'max-width:400px;margin:12% auto;padding:24px;line-height:1.6'
     host.append(note)
     const nothing = () => null
-    return { update:nothing, resize:nothing, reset:nothing, mode:nothing, sit:nothing, snapshot:nothing, destroy:()=>note.remove() }
+    return { update:nothing, resize:nothing, reset:nothing, mode:nothing, sit:nothing, snapshot:nothing, projectShots:()=>[], destroy:()=>note.remove() }
   }
   canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0;outline:none;cursor:grab'
   canvas.tabIndex = 0
@@ -496,6 +496,7 @@ window.createKitchenScene = function (host, callbacks = {}) {
         const rr=mesh(g,geo('burner'+s*k,()=>new T.RingGeometry(s*k>0?9.8:7.8,s*k>0?10:8,40)),mat('#8c8a83'),s*w*.235,i.h+1.13,11*k)
         rr.rotation.x=-PI/2
       }
+      addHood(g,i,w,d)
     }
   }
   function fridgeInterior(g,large,small,w,d,h){
@@ -605,8 +606,11 @@ window.createKitchenScene = function (host, callbacks = {}) {
     }else if(type==='hob'){
       panel(base,topH-60,'pull');oven(g,i,60,topH-30,w,d,false)
     }else if(type==='dishwasher'){
-      panel(base,topH,'down')
-      for(const y of [26,54])box(g,0,y,0,w-5,4,d-8,metal)
+      panel(base,topH-12,'down')
+      box(g,0,topH-6,z+1,w-6,10,1.5,dark)
+      box(g,0,topH-3.4,z+2.8,w-13,1.8,2.6,metal,true,.6)
+      for(let k=0;k<4;k++)box(g,w*.22-k*5,topH-7.6,z+1.9,2.2,1.8,.7,flat(k===3?'#f3d18c':'#d7d4ca'))
+      cyl(g,-w*.23,topH-7.6,z+2,1,1.1,flat('#8b9d87')).rotation.x=PI/2
     }else if(type==='drawers'){
       for(let j=1;j<=2;j++)box(g,0,base+j*bodyH/3,d/2-3.1,w-4,2,1.8,dark)
       for(let j=0;j<3;j++)panel(base+j*bodyH/3,base+(j+1)*bodyH/3,'pull')
@@ -636,13 +640,79 @@ window.createKitchenScene = function (host, callbacks = {}) {
     diagonal.rotation.y=PI/4
     door(diagonal,i,0,0,0,45.4,79.4,front,'swing',i.hinge==='right'?-1:1)
   }
+  function cornerSinkTop(g,i,topH,surface,sideDoorX){
+    const {w,d}=i, sw=Math.min(40,w*.66), sd=Math.min(32,d*.54)
+    const cx=sideDoorX*Math.min(9,w*.16), cz=Math.min(9,d*.17)
+    const x0=cx-sw/2, x1=cx+sw/2, z0=cz-sd/2, z1=cz+sd/2
+    const top=(a,b,c,e,y=topH-1.6,hh=3.2)=>{
+      if(b-a>.02&&e-c>.02)box(g,(a+b)/2,y,(c+e)/2,b-a,hh,e-c,surface)
+    }
+    top(-w/2,x0,-d/2,d/2); top(x1,w/2,-d/2,d/2)
+    top(x0,x1,-d/2,z0); top(x0,x1,z1,d/2)
+    top(x0,x1,z0,z0+.8,topH-1.55,3.4); top(x0,x1,z1-.8,z1,topH-1.55,3.4)
+    top(x0,x0+.8,z0,z1,topH-1.55,3.4); top(x1-.8,x1,z0,z1,topH-1.55,3.4)
+    box(g,cx,topH-11,cz,sw-1.4,.8,sd-1.4,mat('#6e726d',null,.42,.34))
+    box(g,cx,topH-13.4,cz,sw*.72,.8,sd*.72,mat('#7d817c',null,.34,.42))
+    cyl(g,cx,topH-9,cz,3,.4,dark)
+    cyl(g,cx,topH-8.6,cz,2.1,.3,metal)
+    const fg=node(g,cx-sideDoorX*(sw/2+4),topH-1.6,cz-(sd/2+4))
+    fg.rotation.y=Math.atan2(sideDoorX,1)
+    faucet(fg,0,0,0)
+  }
+  function cornerUnit(g,i,upper){
+    const {w,d,h}=i, top=upper?h:h, base=upper?0:10, mid=(base+top)/2
+    const front=finish(upper?P.upper:P.lower), liner=mat('#a18b71',wood), surface=finish(P.top,true)
+    const rx=Math.cos(i.rot*rad), rz=Math.sin(i.rot*rad)
+    const sideDoorX=(rx*(P.w/2-i.x)+rz*(P.d/2-i.y))>=0?1:-1
+    if(!upper)box(g,0,5,-1,w-.2,10,d-8,mat('#292521'))
+    box(g,0,base+1,0,w-.2,2,d-2,liner)
+    box(g,0,mid,-d/2+1,w-.2,top-base,2,liner)
+    box(g,-sideDoorX*(w/2-1),mid,0,2,top-base,d-2,liner)
+    if(upper)box(g,0,top-1,0,w-.2,2,d-2,liner)
+    if(i.cornerSink&&!upper){
+      box(g,0,base+20,0,w-4,1.4,d-4,liner)
+      const bin=node(g,-sideDoorX*w*.2,base+17,-d*.16)
+      cyl(bin,0,0,0,w*.12,28,mat('#80847e',null,.5,.2))
+      cyl(bin,0,14.4,0,w*.13,1.6,mat('#4e514d',null,.5,.25))
+      cyl(bin,0,16,0,2,.8,metal)
+    }else{
+      for(const fy of [base+(top-base)*.34,base+(top-base)*.67])box(g,0,fy,0,w-5,1.4,d-5,liner)
+    }
+    if(upper){
+      box(g,0,top-1.8,1,w-10,1.2,1.2,P.light?flat('#ffe5ae'):metal)
+      crockery(g,-sideDoorX*w*.18,base+2.8,-d*.2)
+    }else{
+      if(i.cornerSink)cornerSinkTop(g,i,top,surface,sideDoorX)
+      else box(g,0,top-1.6,0,w,3.2,d,surface)
+      if(!i.cornerSink){
+        box(g,0,top-1.6,d/2+.63,w,3.2,1.3,surface)
+        box(g,sideDoorX*(w/2+.63),top-1.6,0,1.3,3.2,d,surface)
+      }
+    }
+    const dh=top-base-.6, py=(base+top)/2
+    door(g,i,0,py,d/2-1.05,w-4,dh,front,'swing',sideDoorX)
+    const side=node(g,sideDoorX*(w/2-1.05),py,0)
+    side.rotation.y=sideDoorX*PI/2
+    door(side,i,0,0,0,d-4,dh,front,'swing',-sideDoorX)
+  }
+  function addHood(g,i,w,d){
+    if(!P||P.h<210)return
+    const above=P.items.some(o=>o.type==='upper'&&o.rot===i.rot&&Math.abs((o.rot%180?o.y:o.x)-(i.rot%180?i.y:i.x))<(o.w+i.w)/2-4)
+    const hy=above?143:158
+    const steel=mat('#b5b7b0',null,.3,.4)
+    box(g,0,hy,Math.min(d/2-4,25),w-2,8,Math.min(48,d-10),steel,true,1.8)
+    box(g,0,hy-4.7,Math.min(d/2-4,25),w-10,1.2,Math.min(39,d-18),mat('#2c2f2c',null,.5,.2))
+    for(const s of [-1,0,1])box(g,s*w*.25,hy-5.35,Math.min(d/2-4,25)+4,5.5,.35,2.2,flat('#fff0c3'))
+    if(!above)box(g,0,(hy+7+P.h-2)/2,-d/2+12,w*.38,P.h-2-(hy+7),22,steel,true,1.1)
+  }
   function item(i){
     const {x,y,h,w,d,type,rot}=i
     const elevated=Kitchen.wall(i)?145:type==='lamp'?P.h-h:0
     const g=node(world,x,elevated,y);g.rotation.y=-rot*rad
     g.userData.uid=i.id;centers.set(i.id,g)
-    if(type==='upperCorner'){angled(g,i);return}
+    if(type==='upperCorner'){cornerUnit(g,i,true);return}
     if(!['lamp','upper'].includes(type))solid.push(Kitchen.box(i))
+    if(type==='corner'){cornerUnit(g,i,false);return}
     if(type==='lamp'){
       // Sculpted spun metal shade, brass collar and a recessed opal diffuser.
       const shadeHeight=Math.min(19,h*.53)
@@ -1366,11 +1436,26 @@ window.createKitchenScene = function (host, callbacks = {}) {
     perspective();gl.render(scene,camera)
     return canvas.toDataURL('image/jpeg',.84)
   }
+  function projectShots(){
+    if(!P)return []
+    const keep={az,el,dist,home,view,target:target.clone(),walkYaw,walkPitch}
+    view='orbit';home=true;startOrbit()
+    const base={az,el,dist,target:target.clone()},out=[]
+    try{
+      for(const [da,de,f] of [[0,0,1.02],[.72,.065,1.05],[-.58,.035,1.045]]){
+        az=base.az+da;el=base.el+de;dist=base.dist*f;target.copy(base.target);perspective();gl.render(scene,camera)
+        out.push(canvas.toDataURL('image/jpeg',.8))
+      }
+    }catch{}
+    az=keep.az;el=keep.el;dist=keep.dist;home=keep.home;view=keep.view;target.copy(keep.target);walkYaw=keep.walkYaw;walkPitch=keep.walkPitch
+    perspective();redraw()
+    return out
+  }
   function destroy(){
     dead=true;cancelAnimationFrame(raf);controls.abort();observer.disconnect()
     geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())
     sun.shadow.dispose();gl.dispose();canvas.remove();joystick.remove()
   }
-  return { update, resize, reset, mode, sit, snapshot, destroy, closeAll, capture, release,
+  return { update, resize, reset, mode, sit, snapshot, projectShots, destroy, closeAll, capture, release,
     justReleased:()=>performance.now()-releaseTime<300 }
 }

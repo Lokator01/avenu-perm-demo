@@ -2,7 +2,7 @@
 window.Kitchen = (() => {
   const catalog = {
     base:['Тумба',60,60,90,9800], drawers:['Ящики',60,60,90,12500],
-    upper:['Верхний шкаф',60,35,80,7800],upperCorner:['Верхний угловой',68,68,80,11900], corner:['Угловой стык',60,60,90,9500],
+    upper:['Верхний шкаф',60,35,80,7800],upperCorner:['Верхний угловой 90°',68,68,80,12600], corner:['Угловой модуль 90°',60,60,90,11800],
     tall:['Пенал с СВЧ',60,60,225,19900],fridge:['Холодильник',60,60,225,18500],
     hob:['Духовка и плита',60,60,90,10200],sink:['Мойка',60,60,90,11600],
     dishwasher:['Посудомойка',60,60,90,5600],island:['Остров',130,75,90,29500],
@@ -17,9 +17,9 @@ window.Kitchen = (() => {
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
   const opening=i=>['window','door'].includes(i.type)
   const wall=i=>['upper','upperCorner'].includes(i.type)
-  const doors=i=>wall(i)||['base','drawers','tall','sink','fridge','island'].includes(i.type)
+  const doors=i=>wall(i)||['base','drawers','tall','sink','fridge','island','corner'].includes(i.type)
   function unit(p,type,x,y,rot=0,w=catalog[type][1]){
-    return {id:uid(),type,x,y,w,d:catalog[type][2],h:catalog[type][3],rot,soft:p.soft,lift:type==='upper'}
+    return {id:uid(),type,x,y,w,d:catalog[type][2],h:catalog[type][3],rot,soft:p.soft,lift:type==='upper',cornerSink:false}
   }
   function box(i){
     const [w,d]=i.rot%180?[i.d,i.w]:[i.w,i.d]
@@ -36,7 +36,10 @@ window.Kitchen = (() => {
     return true
   }
   function position(p,i,x,y,snap=true){
-    if(i.type==='upperCorner'){
+    if(i.type==='corner'){
+      const right=x>p.w/2
+      i.rot=0;i.x=right?p.w-i.w/2:i.w/2;i.y=i.d/2
+    }else if(i.type==='upperCorner'){
       const right=x>p.w/2,bottom=y>p.d/2
       i.rot=bottom?(right?180:270):(right?90:0)
       i.x=right?p.w-34:34;i.y=bottom?p.d-34:34
@@ -73,7 +76,9 @@ window.Kitchen = (() => {
   function add(p,type,copy){
     const i=copy?{...copy,id:uid()}:unit(p,type,0,0)
     const points=[]
-    if(type==='upperCorner'){
+    if(type==='corner'){
+      points.push([p.w,0,0],[0,0,0])
+    }else if(type==='upperCorner'){
       points.push([p.w,0,90],[0,0,0],[p.w,p.d,180],[0,p.d,270])
     }else if(type==='upper'){
       for(const rot of [0,90,270,180]){
@@ -173,6 +178,7 @@ window.Kitchen = (() => {
       const [name,w,,,cost]=catalog[i.type]
       const cabinet=!['lamp','chair','stool','table','bar'].includes(i.type)
       let price=cost*(.4+.6*i.w/w)
+      if(i.type==='corner'&&i.cornerSink)price+=9600
       if(cabinet){
         price*=hardware*(p.material==='mdf'?1.11:.86)
         if(i.soft&&doors(i))price+=750
@@ -180,7 +186,7 @@ window.Kitchen = (() => {
         if(['#805538','#b38a62','#d2b58c'].includes(wall(i)?p.upper:p.lower))price*=1.05
         if(p.handles)price+=350
       }
-      return {name:name+' · '+i.w+' см',price:Math.round(price/100)*100}
+      return {name:name+(i.type==='corner'&&i.cornerSink?' + мойка в углу':'')+' · '+i.w+' см',price:Math.round(price/100)*100}
     })
     const length=p.items.reduce((s,i)=>s+(['base','drawers','sink','hob','dishwasher','corner','island'].includes(i.type)?i.w:0),0)
     if(length)items.push({name:'Столешница и фартук',price:100*Math.round(length*((p.top==='#d2b58c'?15:32)+(p.apron==='#dcdcd7'?12:19))/100)})
@@ -206,7 +212,6 @@ window.Kitchen = (() => {
   }
   return {catalog,layouts,shades,initial,opening,doors,unit,box,position,valid,add,arrange,estimate,fit,wall}
 })()
-
 
 
 

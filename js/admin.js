@@ -172,13 +172,17 @@
               ${project.handles ? "<span>Ручки</span>" : "<span>Без ручек</span>"}
             </div>
             ${project.summary ? `<p class="admin-project__summary">${esc(project.summary)}</p>` : ""}
+            ${project.shots?.length ? `<div class="admin-project__shots">${project.shots.map((shot, index) => `<img src="${esc(shot)}" alt="Ракурс ${index + 1} 3D-проекта">`).join("")}</div>` : ""}
             <details class="admin-project__details">
               <summary>Состав проекта и смета</summary>
               <div class="admin-project__table">
                 ${(project.estimate?.items || []).map((item) => `<div><span>${esc(item.name)}</span><b>${esc(money(item.price))}</b></div>`).join("") || "<p>Модули не добавлены.</p>"}
               </div>
             </details>
-            <button class="admin-download" id="adminDownloadProject" type="button">${icon("download")} Скачать проект .json</button>
+            <div class="admin-project__actions">
+              <button class="admin-download" id="adminOpenProject" type="button">Открыть в 3D</button>
+              <button class="admin-download" id="adminDownloadProject" type="button">${icon("download")} Скачать 3D-проект .json</button>
+            </div>
           </section>` : ""}
 
         ${lead.workId ? `
@@ -215,6 +219,16 @@
       link.download = `Проект-${lead.id}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    });
+    document.querySelector("#adminOpenProject")?.addEventListener("click", () => {
+      const config = lead.project?.fullConfig;
+      if (!config) return;
+      try {
+        localStorage.setItem("avenu-pending-project", JSON.stringify({ id: lead.id, config }));
+        window.open(`index.html?project=${encodeURIComponent(lead.id)}#planner`, "_blank", "noopener");
+      } catch (_) {
+        alert("Не удалось открыть проект в 3D: в браузере недостаточно места.");
+      }
     });
     document.querySelectorAll("[data-admin-photo]").forEach((button) => {
       button.addEventListener("click", () => openPhoto(Number(button.dataset.adminPhoto)));

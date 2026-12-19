@@ -50,39 +50,7 @@
   }
 
   function asideHTML(mode) {
-    if (mode === "success") {
-      return `
-        <aside class="lead-aside lead-aside--success" aria-label="О заявке">
-          <a class="lead-logo" href="index.html" aria-label="Авеню — на главную"><span>А</span><b>АВЕНЮ</b></a>
-          <div class="lead-aside__copy">
-            <p class="eyebrow-light">Первый шаг сделан</p>
-            <h2>У Дмитрия<br>появился контекст.</h2>
-            <p>В рабочей версии заявка уходит одним сообщением в MAX: с типом мебели, контактами, пожеланиями и проектом, если вы его приложили.</p>
-          </div>
-          <div class="lead-aside__foot">
-            <span>${icon("shield")} Демо-режим</span>
-            <small>Данные не покидают этот браузер.</small>
-          </div>
-        </aside>`;
-    }
-    return `
-      <aside class="lead-aside" aria-label="О заявке">
-        <a class="lead-logo" href="index.html" aria-label="Авеню — на главную"><span>А</span><b>АВЕНЮ</b></a>
-        <div class="lead-aside__copy">
-          <p class="eyebrow-light">Заявка Дмитрию</p>
-          <h2>Опишите комнату.<br>Остальное обсудим.</h2>
-          <p>Фото, размеры и бюджет помогут быстрее понять задачу. Не переживайте, если что-то не готово: для первого разговора этого достаточно.</p>
-          <ul class="lead-aside__list">
-            <li>${icon("check")} Тип мебели и контекст проекта</li>
-            <li>${icon("check")} Фото помещения или эскиз</li>
-            <li>${icon("check")} Размеры, бюджет и пожелания</li>
-          </ul>
-        </div>
-        <div class="lead-aside__foot">
-          <span>${icon("shield")} Демо-режим</span>
-          <small>Заявка сохранится только в этом браузере и не отправится в студию.</small>
-        </div>
-      </aside>`;
+    return "";
   }
 
   function contextCard() {
@@ -90,21 +58,19 @@
     if (state.project) {
       const p = state.project;
       const est = state.estimate;
+      const shots = Array.isArray(state.shots) ? state.shots.slice(0, 3) : [];
       return `
         <div class="lead-context lead-context--project">
           <div class="lead-context__top">
-            <span class="lead-context__tag">3D-проект</span>
+            <span class="lead-context__tag">3D-проект прикреплён</span>
             <span class="lead-context__small">${esc(LAYOUTS[p.layout] || "Своя планировка")} · ${p.w} × ${p.d} см</span>
           </div>
           <div class="lead-context__row">
-            <div>
-              <strong>${esc(ctx.title || "Кухня из планировщика")}</strong>
-              <small>${esc(p.summary || "")}</small>
-            </div>
+            <strong>${esc(ctx.title || "Кухня из 3D-планировщика")}</strong>
             <div class="lead-context__price"><small>Ориентир</small><b>${estimateRange(est)}</b></div>
           </div>
-          ${state.preview ? `<img class="lead-context__preview" src="${esc(state.preview)}" alt="Предпросмотр кухни в 3D">` : ""}
-          <label class="lead-check"><input type="checkbox" id="leadAttachProject" ${state.attachProject ? "checked" : ""}><span>Приложить проект, расстановку и смету к заявке</span></label>
+          ${shots.length ? `<div class="lead-shots">${shots.map((shot, index) => `<img src="${esc(shot)}" alt="Ракурс ${index + 1} 3D-проекта">`).join("")}</div>` : ""}
+          <label class="lead-check"><input type="checkbox" id="leadAttachProject" ${state.attachProject ? "checked" : ""}><span>Приложить 3D-проект, ${shots.length ? "ракурсы, " : ""}расстановку и смету к заявке</span></label>
         </div>`;
     }
     if (ctx.workId || ctx.title) {
@@ -142,12 +108,11 @@
     const comment = state.comment || "";
     dialog.innerHTML = `
       <div class="lead-shell">
-        ${asideHTML("form")}
         <section class="lead-main">
           <header class="lead-bar">
             <div>
-              <p class="lead-bar__kicker">Предварительный расчёт</p>
-              <h2>Заявка в «Авеню»</h2>
+              <p class="lead-bar__kicker">Расчёт и консультация</p>
+              <h2>Заявка Дмитрию</h2>
             </div>
             <button class="lead-x" type="button" data-lead-close aria-label="Закрыть заявку">${icon("close")}</button>
           </header>
@@ -159,35 +124,8 @@
                 <div class="lead-types" role="group" aria-label="Тип мебели">${typeChips()}</div>
               </fieldset>
 
-              <div class="lead-two">
-                <label class="lead-field" for="leadRoom">
-                  <span>Размеры помещения</span>
-                  <input id="leadRoom" name="roomSize" type="text" maxlength="120" value="${esc(state.roomSize || "")}" placeholder="Например, 320 × 240 см">
-                </label>
-                <label class="lead-field" for="leadBudget">
-                  <span>Бюджет, ₽ <i>необязательно</i></span>
-                  <input id="leadBudget" name="budget" type="text" inputmode="numeric" maxlength="12" value="${esc(budget)}" placeholder="Например, 250 000">
-                </label>
-              </div>
-
-              <fieldset class="lead-block lead-upload">
-                <legend>Фото помещения или эскиз <i>до 3 файлов</i></legend>
-                <input id="leadPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>
-                <label class="lead-drop" for="leadPhotoInput" tabindex="0">
-                  <span class="lead-drop__icon">${icon("upload")}</span>
-                  <span><b>Добавьте фото или перетащите файл</b><small>JPG, PNG или WebP · можно выбрать несколько</small></span>
-                </label>
-                <div class="lead-files" id="leadFiles">${photosHTML()}</div>
-                <p class="lead-upload__status" id="leadPhotoStatus" aria-live="polite"></p>
-              </fieldset>
-
-              <label class="lead-field" for="leadComment">
-                <span>Комплектация и пожелания <i>необязательно</i></span>
-                <textarea id="leadComment" name="comment" rows="3" maxlength="1400" placeholder="Что важно учесть: планировка, техника, материалы, хранение, сроки">${esc(comment)}</textarea>
-              </label>
-
               <fieldset class="lead-block lead-contact">
-                <legend>Как с вами связаться</legend>
+                <legend>Ваши контакты</legend>
                 <div class="lead-two">
                   <label class="lead-field" for="leadName">
                     <span>Имя</span>
@@ -199,11 +137,38 @@
                   </label>
                 </div>
                 <label class="lead-field lead-channel" for="leadChannel">
-                  <span>Удобный канал связи</span>
+                  <span>Где удобнее ответить</span>
                   <select id="leadChannel" name="channel">
                     ${Object.entries(CHANNELS).map(([id, label]) => `<option value="${id}" ${state.channel === id ? "selected" : ""}>${esc(label)}</option>`).join("")}
                   </select>
                 </label>
+              </fieldset>
+
+              <div class="lead-two">
+                <label class="lead-field" for="leadRoom">
+                  <span>Размеры помещения <i>если знаете</i></span>
+                  <input id="leadRoom" name="roomSize" type="text" maxlength="120" value="${esc(state.roomSize || "")}" placeholder="Например, 320 × 240 см">
+                </label>
+                <label class="lead-field" for="leadBudget">
+                  <span>Бюджет, ₽ <i>необязательно</i></span>
+                  <input id="leadBudget" name="budget" type="text" inputmode="numeric" maxlength="12" value="${esc(budget)}" placeholder="Например, 250 000">
+                </label>
+              </div>
+
+              <label class="lead-field" for="leadComment">
+                <span>Что важно учесть <i>необязательно</i></span>
+                <textarea id="leadComment" name="comment" rows="3" maxlength="1400" placeholder="Планировка, техника, материалы, хранение, сроки">${esc(comment)}</textarea>
+              </label>
+
+              <fieldset class="lead-block lead-upload">
+                <legend>Фото помещения или эскиз <i>до 3 файлов</i></legend>
+                <input id="leadPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>
+                <label class="lead-drop" for="leadPhotoInput" tabindex="0">
+                  <span class="lead-drop__icon">${icon("upload")}</span>
+                  <span><b>Добавьте фото или перетащите файл</b><small>JPG, PNG или WebP · можно выбрать несколько</small></span>
+                </label>
+                <div class="lead-files" id="leadFiles">${photosHTML()}</div>
+                <p class="lead-upload__status" id="leadPhotoStatus" aria-live="polite"></p>
               </fieldset>
 
               <div class="lead-error" id="leadError" role="alert" aria-live="assertive"></div>
@@ -242,10 +207,12 @@
   function open(project = null, estimate = null, preview = null, context = {}) {
     if (!dialog) return;
     const type = typeof context.type === "string" ? context.type : "";
+    const shots = (Array.isArray(preview) ? preview : preview ? [preview] : []).filter((item) => typeof item === "string" && item.startsWith("data:image/")).slice(0, 3);
     state = {
       project: project || null,
       estimate: estimate || null,
-      preview: typeof preview === "string" && preview.startsWith("data:image/") ? preview : null,
+      preview: shots[0] || null,
+      shots,
       context: { ...context },
       type: Object.hasOwn(TYPES, type) ? type : project ? "kitchen" : "",
       attachProject: Boolean(project && estimate),
@@ -261,7 +228,7 @@
     const scroll = dialog.querySelector("#leadScroll");
     if (scroll) scroll.scrollTop = 0;
     requestAnimationFrame(() => {
-      const focusEl = state.type ? dialog.querySelector("#leadRoom") : dialog.querySelector(".lead-type");
+      const focusEl = state.type ? dialog.querySelector("#leadName") : dialog.querySelector(".lead-type");
       focusEl?.focus({ preventScroll: true });
     });
   }
@@ -412,6 +379,7 @@
         material: p.material, hardware: p.hardware,
         upper: p.upper, lower: p.lower, top: p.top, apron: p.apron,
         glass: Boolean(p.glass), handles: Boolean(p.handles), soft: Boolean(p.soft),
+        shots: Array.isArray(state.shots) ? state.shots : [],
         items: Array.isArray(p.items) ? p.items.map((item) => ({ name: item.name || item.type, w: item.w, type: item.type })) : [],
         fullConfig: p,
         estimate: state.estimate ? { low: state.estimate.low, high: state.estimate.high, items: state.estimate.items || [] } : null
@@ -427,7 +395,6 @@
     state.lastLead = lead;
     dialog.innerHTML = `
       <div class="lead-shell">
-        ${asideHTML("success")}
         <section class="lead-main">
           <header class="lead-bar">
             <div>
@@ -440,15 +407,15 @@
             <div class="lead-success">
               <div class="lead-success__mark">${icon("check")}</div>
               <p class="lead-success__id">Заявка ${esc(lead.id)}</p>
-              <h2>Дмитрий получил бы<br>всё одним сообщением.</h2>
-              <p class="lead-success__lead">Тип мебели, контакты, размеры, бюджет и пожелания уже собраны. ${attach ? "Проект из планировщика приложен отдельным блоком." : lead.workId ? "В заявке отмечено, какой проект вас заинтересовал." : "Можно переходить к первому разговору."}</p>
+              <h2>Заявка собрана<br>и готова к отправке.</h2>
+              <p class="lead-success__lead">${attach ? "К ней приложены 3D-проект, ракурсы, комплектация и ориентир стоимости." : lead.workId ? "В заявке отмечено, какой проект из портфолио вас заинтересовал." : "Тип мебели, контакты и пожелания уже собраны в одном сообщении."}</p>
               <dl class="lead-summary">
                 <div><dt>Запрос</dt><dd>${esc(lead.typeLabel)}${lead.projectTitle ? ` · ${esc(lead.projectTitle)}` : ""}</dd></div>
                 <div><dt>Контакт</dt><dd>${esc(lead.name)}, ${esc(lead.phone)} <small>${esc(lead.channelLabel)}</small></dd></div>
                 <div><dt>Размеры</dt><dd>${esc(lead.roomSize || "не указаны")}</dd></div>
                 <div><dt>Бюджет</dt><dd>${esc(money(lead.budget))}</dd></div>
                 ${attach && lead.project?.estimate ? `<div><dt>Ориентир проекта</dt><dd>${esc(estimateRange(lead.project.estimate))}</dd></div>` : ""}
-                <div><dt>Вложения</dt><dd>${lead.photos.length ? `${lead.photos.length} фото` : "без фото"}${attach ? " · 3D-проект" : ""}</dd></div>
+                <div><dt>Вложения</dt><dd>${lead.photos.length ? `${lead.photos.length} фото` : "без фото"}${attach ? ` · 3D-проект${lead.project?.shots?.length ? ` и ${lead.project.shots.length} ${lead.project.shots.length === 1 ? "ракурс" : "ракурса"}` : ""}` : ""}</dd></div>
               </dl>
               ${result.stripped ? `<p class="lead-notice">В браузере мало места, поэтому фото остались только в названиях. Остальные данные заявки сохранены.</p>` : ""}
               <div class="lead-success__actions">
@@ -456,7 +423,7 @@
                 <a class="lead-outline" href="admin.html?id=${encodeURIComponent(lead.id)}" target="_blank" rel="noopener">Открыть кабинет заявок</a>
                 <button class="lead-text-btn" type="button" data-lead-close>Вернуться на сайт</button>
               </div>
-              <p class="lead-demo-note">${icon("shield")} Демо. Заявка сохранена только в этом браузере. В рабочей версии она ушла бы в MAX Дмитрию.</p>
+              <p class="lead-demo-note">${icon("shield")} Демо. Заявка сохранена только в этом браузере и не отправлена в студию.</p>
             </div>
           </div>
         </section>
@@ -500,10 +467,10 @@
             <dl class="mn-details">
               <div><dt>Размеры</dt><dd>${esc(lead.roomSize || "не указаны")}</dd></div>
               <div><dt>Бюджет</dt><dd>${esc(money(lead.budget))}</dd></div>
-              <div><dt>Вложения</dt><dd>${photos.length ? `${photos.length} фото помещения или эскиза` : "фото не приложено"}</dd></div>
+              <div><dt>Вложения</dt><dd>${photos.length ? `${photos.length} фото помещения` : "фото не приложено"}${p?.shots?.length ? ` · ${p.shots.length} ракурса 3D` : ""}</dd></div>
             </dl>
             ${lead.comment ? `<p class="mn-comment">${esc(lead.comment)}</p>` : ""}
-            ${p ? `<div class="mn-project"><small>${esc(p.layoutLabel)} · ${p.w} × ${p.d} см · ${esc(p.summary || "")}</small>${p.estimate ? `<b>Ориентир: ${esc(estimateRange(p.estimate))}</b>` : ""}</div>` : ""}
+            ${p ? `<div class="mn-project"><small>${esc(p.layoutLabel)} · ${p.w} × ${p.d} см · ${esc(p.summary || "")}</small>${p.estimate ? `<b>Ориентир: ${esc(estimateRange(p.estimate))}</b>` : ""}${p.shots?.length ? `<div class="mn-shots">${p.shots.map((shot, index) => `<img src="${esc(shot)}" alt="Ракурс ${index + 1} 3D-проекта">`).join("")}</div>` : ""}</div>` : ""}
             ${lead.workId ? `<p class="mn-source">Интересует проект «${esc(lead.projectTitle || "")}» из портфолио.</p>` : ""}
             <p class="mn-foot">Так в рабочей версии выглядит сообщение Дмитрию в MAX. Сейчас это демонстрация: заявка никуда не отправлена.</p>
           </article>
