@@ -496,7 +496,6 @@ window.createKitchenScene = function (host, callbacks = {}) {
         const rr=mesh(g,geo('burner'+s*k,()=>new T.RingGeometry(s*k>0?9.8:7.8,s*k>0?10:8,40)),mat('#8c8a83'),s*w*.235,i.h+1.13,11*k)
         rr.rotation.x=-PI/2
       }
-      addHood(g,i,w,d)
     }
   }
   function fridgeInterior(g,large,small,w,d,h){
@@ -620,6 +619,8 @@ window.createKitchenScene = function (host, callbacks = {}) {
     if(upper){
       box(g,0,-.6,1,w-.15,1.2,1.2,P.light?flat('#ffedc5'):metal)
       if(P.light)plane(g,0,-27,-d/2+1.8,w,54,flat('#ffbc65',strip,.48,true))
+      const hob=P.items.find(o=>o.type==='hob'&&o.rot===i.rot&&Math.abs((o.rot%180?o.y:o.x)-(i.rot%180?i.y:i.x))<(o.w+i.w)/2-4)
+      if(hob)builtInHood(g,i,w,d)
     }
   }
   function angled(g,i){
@@ -695,15 +696,15 @@ window.createKitchenScene = function (host, callbacks = {}) {
     side.rotation.y=sideDoorX*PI/2
     door(side,i,0,0,0,d-4,dh,front,'swing',-sideDoorX)
   }
-  function addHood(g,i,w,d){
-    if(!P||P.h<210)return
-    const above=P.items.some(o=>o.type==='upper'&&o.rot===i.rot&&Math.abs((o.rot%180?o.y:o.x)-(i.rot%180?i.y:i.x))<(o.w+i.w)/2-4)
-    const hy=above?143:158
-    const steel=mat('#b5b7b0',null,.3,.4)
-    box(g,0,hy,Math.min(d/2-4,25),w-2,8,Math.min(48,d-10),steel,true,1.8)
-    box(g,0,hy-4.7,Math.min(d/2-4,25),w-10,1.2,Math.min(39,d-18),mat('#2c2f2c',null,.5,.2))
-    for(const s of [-1,0,1])box(g,s*w*.25,hy-5.35,Math.min(d/2-4,25)+4,5.5,.35,2.2,flat('#fff0c3'))
-    if(!above)box(g,0,(hy+7+P.h-2)/2,-d/2+12,w*.38,P.h-2-(hy+7),22,steel,true,1.1)
+  // Slim extractor built into the bottom of the wall cabinet above the hob.
+  function builtInHood(g,i,w,d){
+    const steel=mat('#b5b7b0',null,.3,.4), dark=mat('#2d302d',null,.5,.2)
+    box(g,0,-1.7,d/2+1.2,w-6,4.2,d+1.4,steel,true,1.1)
+    box(g,0,-4.7,d/2+1.8,w-9,1.5,Math.min(25,d+2),steel,true,.6)
+    for(const s of [-1,1])box(g,s*w*.2,-5.55,d/2-1, w*.28,.7,Math.min(17,d-12),dark)
+    box(g,0,-5.4,d/2+9,w-20,.35,1.6,flat('#fff0c3'))
+    box(g,0,-2.4,d/2+3.1,w-18,2.5,.8,dark)
+    for(const x of [-10,0,10])cyl(g,x,-2.4,d/2+3.6,.55,.24,metal).rotation.x=PI/2
   }
   function item(i){
     const {x,y,h,w,d,type,rot}=i
