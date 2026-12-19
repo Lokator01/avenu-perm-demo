@@ -1,0 +1,11 @@
+{
+  "name": "avenu-perm-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Демонстрационный сайт мебельной студии «Авеню» в Перми: портфолио, отзывы, 3D-планировщик кухни и демо-заявка.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  }
+}

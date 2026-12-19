@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Заявки с сайта — Авеню</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#173c35">
+  <meta name="description" content="Демонстрационный кабинет заявок сайта мебельной студии «Авеню».">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/gNMKW3F-SZuj7xmb-HY6EQ.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bx6ANxqUneKx06UkIXISn3F4Cl2I.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/leads-store.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="page-admin">
+  <a class="skip-link" href="#adminMain">Перейти к заявкам</a>
+  <header class="admin-head">
+    <div class="wrap admin-head__inner">
+      <a class="brand brand--dark" href="index.html" aria-label="Авеню — открыть сайт">
+        <span class="brand-mark" aria-hidden="true">А</span>
+        <span class="brand-word">Авеню<small>мебельная студия · Пермь</small></span>
+      </a>
+      <div class="admin-head__right">
+        <span class="admin-demo-pill">Демо-режим</span>
+        <a class="admin-head__site" href="index.html">Открыть сайт <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-layout wrap" id="adminMain">
+    <aside class="admin-sidebar" aria-label="Список заявок">
+      <div class="admin-sidebar__top">
+        <p class="admin-kicker">Кабинет Дмитрия</p>
+        <h1>Заявки<br>с сайта</h1>
+        <p class="admin-sidebar__lead">Здесь появляются тестовые заявки, отправленные с сайта в этом браузере.</p>
+        <div class="admin-stats" aria-label="Счётчики заявок">
+          <div><strong id="adminCount">0</strong><span>всего заявок</span></div>
+          <div><strong id="adminNewCount">0</strong><span>новых</span></div>
+        </div>
+      </div>
+      <div class="admin-list" id="adminList"></div>
+      <div class="admin-sidebar__foot">
+        <button class="admin-clear" id="adminClear" type="button">Очистить демо-заявки</button>
+        <p>Всё хранится локально. В рабочей версии заявки приходят в MAX и сохраняются на сервере.</p>
+      </div>
+    </aside>
+
+    <section class="admin-detail" id="adminDetail" aria-live="polite" aria-label="Выбранная заявка"></section>
+  </main>
+  <button class="admin-mobile-back" id="adminBack" type="button" aria-label="К списку заявок"><span aria-hidden="true">←</span> К списку заявок</button>
+
+  <footer class="admin-foot">
+    <div class="wrap admin-foot__inner">
+      <span>Авеню · демонстрационный кабинет заявок</span>
+      <span>Данные не отправляются в MAX, CRM или студию</span>
+    </div>
+  </footer>
+</body>
+</html>

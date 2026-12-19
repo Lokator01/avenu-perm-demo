@@ -1,0 +1,386 @@
+{
+  "hero-kitchen.webp": {
+    "source": "gallery/000_30258560096711773.jpg",
+    "original": [
+      1440,
+      1800
+    ],
+    "output": [
+      1440,
+      1800
+    ],
+    "bytes": 285060
+  },
+  "works/kitchen-burgundy-island.webp": {
+    "source": "gallery/002_30258560142992129.jpg",
+    "original": [
+      1440,
+      960
+    ],
+    "output": [
+      1200,
+      800
+    ],
+    "bytes": 48958
+  },
+  "works/kitchen-wood-brick.webp": {
+    "source": "gallery/006_30258560153389298.jpg",
+    "original": [
+      1000,
+      669
+    ],
+    "output": [
+      1000,
+      669
+    ],
+    "bytes": 84068
+  },
+  "works/kitchen-graphite-yellow.webp": {
+    "source": "gallery/043_30258560153984622.jpg",
+    "original": [
+      1417,
+      945
+    ],
+    "output": [
+      1200,
+      800
+    ],
+    "bytes": 71358
+  },
+  "works/kitchen-blue-yellow.webp": {
+    "source": "gallery/008_30258560151374464.jpg",
+    "original": [
+      1440,
+      806
+    ],
+    "output": [
+      1200,
+      672
+    ],
+    "bytes": 58070
+  },
+  "works/kitchen-collector-1.webp": {
+    "source": "reviews/r02_p4_15496066.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 105860
+  },
+  "works/kitchen-collector-2.webp": {
+    "source": "reviews/r02_p0_15496062.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 101948
+  },
+  "works/kitchen-collector-3.webp": {
+    "source": "reviews/r02_p1_15496063.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 32284
+  },
+  "works/kitchen-collector-4.webp": {
+    "source": "reviews/r02_p2_15496064.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 78018
+  },
+  "works/kitchen-collector-5.webp": {
+    "source": "reviews/r02_p3_15496065.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 63632
+  },
+  "works/kitchen-collector-6.webp": {
+    "source": "reviews/r02_p5_15496067.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 183170
+  },
+  "works/kitchen-bar-1.webp": {
+    "source": "reviews/r12_p16_6455505.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 95488
+  },
+  "works/kitchen-bar-2.webp": {
+    "source": "reviews/r12_p9_6455498.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 56720
+  },
+  "works/kitchen-bar-3.webp": {
+    "source": "reviews/r12_p10_6455499.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 155930
+  },
+  "works/kitchen-bar-4.webp": {
+    "source": "reviews/r12_p12_6455501.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 86384
+  },
+  "works/kitchen-bar-5.webp": {
+    "source": "reviews/r12_p13_6455502.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 163242
+  },
+  "works/kitchen-wood-1.webp": {
+    "source": "reviews/r21_p24_4064895.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 79308
+  },
+  "works/kitchen-wood-2.webp": {
+    "source": "reviews/r21_p25_4064896.jpg",
+    "original": [
+      1920,
+      1513
+    ],
+    "output": [
+      1200,
+      946
+    ],
+    "bytes": 46304
+  },
+  "works/kitchen-wood-3.webp": {
+    "source": "reviews/r21_p26_4064897.jpg",
+    "original": [
+      1920,
+      1438
+    ],
+    "output": [
+      1200,
+      899
+    ],
+    "bytes": 54138
+  },
+  "works/wardrobe-mirror-1.webp": {
+    "source": "reviews/r22_p27_4005318.jpg",
+    "original": [
+      1920,
+      1440
+    ],
+    "output": [
+      1200,
+      900
+    ],
+    "bytes": 33276
+  },
+  "works/wardrobe-mirror-2.webp": {
+    "source": "reviews/r22_p28_4005319.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 76952
+  },
+  "works/wardrobe-mirror-3.webp": {
+    "source": "reviews/r22_p29_4005320.jpg",
+    "original": [
+      1920,
+      2560
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 86424
+  },
+  "works/wardrobe-light.webp": {
+    "source": "gallery/066_30258560052582833.jpg",
+    "original": [
+      641,
+      855
+    ],
+    "output": [
+      641,
+      855
+    ],
+    "bytes": 28868
+  },
+  "works/wardrobe-glass.webp": {
+    "source": "gallery/072_2251799858148336.jpg",
+    "original": [
+      1440,
+      1080
+    ],
+    "output": [
+      1200,
+      900
+    ],
+    "bytes": 52186
+  },
+  "works/hallway-shoes.webp": {
+    "source": "gallery/077_30258560052582830.jpg",
+    "original": [
+      641,
+      855
+    ],
+    "output": [
+      641,
+      855
+    ],
+    "bytes": 32590
+  },
+  "works/hallway-wood.webp": {
+    "source": "gallery/019_30258560096711755.jpg",
+    "original": [
+      1440,
+      1800
+    ],
+    "output": [
+      1200,
+      1500
+    ],
+    "bytes": 117544
+  },
+  "works/bedroom-headboard.webp": {
+    "source": "gallery/110_30258560052583200.jpg",
+    "original": [
+      960,
+      1280
+    ],
+    "output": [
+      960,
+      1280
+    ],
+    "bytes": 42202
+  },
+  "works/bedroom-desk.webp": {
+    "source": "gallery/095_30258560052583056.jpg",
+    "original": [
+      949,
+      1280
+    ],
+    "output": [
+      949,
+      1280
+    ],
+    "bytes": 68068
+  },
+  "works/bedroom-bunk.webp": {
+    "source": "gallery/081_30258560053485899.jpg",
+    "original": [
+      960,
+      1280
+    ],
+    "output": [
+      960,
+      1280
+    ],
+    "bytes": 62778
+  },
+  "works/dresser-desk.webp": {
+    "source": "gallery/033_30258560096711998.jpg",
+    "original": [
+      1440,
+      1920
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 70962
+  },
+  "works/dresser-tv-light.webp": {
+    "source": "gallery/004_30258560096711774.jpg",
+    "original": [
+      1440,
+      1800
+    ],
+    "output": [
+      1200,
+      1500
+    ],
+    "bytes": 136786
+  },
+  "works/dresser-tv-drawers.webp": {
+    "source": "gallery/057_30258560096711995.jpg",
+    "original": [
+      1440,
+      1920
+    ],
+    "output": [
+      1200,
+      1600
+    ],
+    "bytes": 85634
+  }
+}
